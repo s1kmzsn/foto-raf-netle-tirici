@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fotoğraf Netleştirici</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: linear-gradient(135deg, #0f4c81, #1e90ff);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.container {
+    background: white;
+    width: 90%;
+    max-width: 420px;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    text-align: center;
+}
+
+h1 {
+    color: #0f4c81;
+    margin-bottom: 10px;
+}
+
+p {
+    color: #555;
+    font-size: 14px;
+}
+
+input[type="file"] {
+    display: none;
+}
+
+label {
+    display: block;
+    background: #1e90ff;
+    color: white;
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 15px 0;
+    font-weight: bold;
+}
+
+canvas {
+    width: 100%;
+    margin-top: 15px;
+    border-radius: 10px;
+    display: none;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 8px;
+    background: #0f4c81;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:disabled {
+    background: #aaa;
+}
+
+.footer {
+    margin-top: 15px;
+    font-size: 12px;
+    color: #888;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Fotoğraf Netleştirici</h1>
+    <p>Fotoğraf yükle, netleştir ve indir</p>
+
+    <label for="upload">📷 Fotoğraf Yükle</label>
+    <input type="file" id="upload" accept="image/*">
+
+    <canvas id="canvas"></canvas>
+
+    <button id="download" disabled>⬇️ Fotoğrafı İndir</button>
+
+    <div class="footer">
+        © 2026 Fotoğraf Netleştirici
+    </div>
+</div>
+
+<script>
+const upload = document.getElementById("upload");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const downloadBtn = document.getElementById("download");
+
+upload.addEventListener("change", function() {
+    const file = this.files[0];
+    if (!file) return;
+
+    const img = new Image();
+    img.onload = () => {
+        canvas.width = img.width;
+        canvas.height = img.height;
+        canvas.style.display = "block";
+
+        ctx.drawImage(img, 0, 0);
+
+        // NETLEŞTİRME (sharpen efekti)
+        ctx.globalCompositeOperation = "overlay";
+        ctx.filter = "contrast(1.15) saturate(1.1)";
+        ctx.drawImage(canvas, 0, 0);
+        ctx.filter = "none";
+        ctx.globalCompositeOperation = "source-over";
+
+        downloadBtn.disabled = false;
+    };
+    img.src = URL.createObjectURL(file);
+});
+
+downloadBtn.addEventListener("click", () => {
+    const link = document.createElement("a");
+    link.download = "netlestirilmis-fotograf.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+});
+</script>
+
+</body>
+      </html>
